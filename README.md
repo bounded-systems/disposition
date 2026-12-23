@@ -11,7 +11,8 @@ pipeline acts on it.
 ## Install
 
 ```sh
-npm install @bounded-systems/disposition zod
+npx jsr add @bounded-systems/disposition
+npm install zod
 ```
 
 `zod` is a peer dependency (`^3.25 || ^4`).
@@ -19,12 +20,12 @@ npm install @bounded-systems/disposition zod
 ## Usage
 
 ```ts
-import { classify, dispositionSchema, type Disposition } from "@bounded-systems/disposition";
+import { classify, parseDisposition, type Disposition } from "@bounded-systems/disposition";
 
 const d: Disposition = classify(input); // "ok" | "prune" | "repair" | "review"
 
-// The schema is exported for validating/serializing the result at a boundary.
-dispositionSchema.parse(d);
+// Validate an unknown value as a Disposition; throws if it isn't one.
+parseDisposition(d);
 ```
 
 ## Design
