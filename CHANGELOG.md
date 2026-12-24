@@ -1,5 +1,11 @@
 # @bounded-systems/disposition
 
+## 0.3.0
+
+### Minor Changes
+
+- 782f024: Replace the exported `dispositionSchema` with `parseDisposition()`, which checks a value at runtime. `Disposition` is now written out as a union of the same four values, so no zod type reaches the public API and JSR can read its types directly. Code that imports `dispositionSchema` must call `parseDisposition()` instead.
+
 ## 0.2.0
 
 ### Minor Changes
