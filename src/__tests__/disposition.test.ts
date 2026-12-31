@@ -59,6 +59,50 @@ describe("classify", () => {
     expect(classify(input)).toBe("prune");
   });
 
+  describe("a count that was not taken (null)", () => {
+    const nulls = { staged: null, unstaged: null, untracked: null, conflicts: null };
+    const finished = {
+      remote: { problem: "no", pr: "completed", branch: "clean" },
+      local: { problem: "no", branch: "clean", dir: "present" },
+    };
+
+    test("finished, worktree present, no counts → review (not prune)", () => {
+      const input = makeInput({ status: finished, local: nulls, issueStatus: "completed" });
+      expect(classify(input)).toBe("review");
+    });
+
+    test("finished, worktree present, one count missing → review (not prune)", () => {
+      const input = makeInput({
+        status: finished,
+        local: { staged: 0, unstaged: 0, untracked: null, conflicts: 0 },
+        issueStatus: "completed",
+      });
+      expect(classify(input)).toBe("review");
+    });
+
+    test("active, remote branch missing, worktree present, no counts → review (not repair)", () => {
+      const input = makeInput({
+        status: {
+          remote: { problem: "no", pr: "clean", branch: "missing" },
+          local: { problem: "no", branch: "clean", dir: "present" },
+        },
+        artifacts: { worktree: true, branch: true, pr: false },
+        local: nulls,
+      });
+      expect(classify(input)).toBe("review");
+    });
+
+    test("finished, no worktree, no counts → prune (nothing to count)", () => {
+      const input = makeInput({
+        status: finished,
+        artifacts: { worktree: false, branch: false, pr: false },
+        local: nulls,
+        issueStatus: "completed",
+      });
+      expect(classify(input)).toBe("prune");
+    });
+  });
+
   test("authority active, missing remote branch, dirty local → review (operator state at risk)", () => {
     const input = makeInput({
       status: {
