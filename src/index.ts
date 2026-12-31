@@ -49,12 +49,11 @@ export type ClassifyInput = {
   issueStatus: "clean" | "dirty" | "completed" | "disabled";
 };
 
-function localOperatorStateClean(local: ClassifyInput["local"]): boolean {
-  const staged = local.staged ?? 0;
-  const unstaged = local.unstaged ?? 0;
-  const untracked = local.untracked ?? 0;
-  const conflicts = local.conflicts ?? 0;
-  return staged === 0 && unstaged === 0 && untracked === 0 && conflicts === 0;
+// A null count is "nothing to count" only when there is no worktree. With a
+// worktree it means the count was not taken, so the state is not known clean.
+function localOperatorStateClean(local: ClassifyInput["local"], worktree: boolean): boolean {
+  const counts = [local.staged, local.unstaged, local.untracked, local.conflicts];
+  return counts.every((n) => n === 0 || (n == null && !worktree));
 }
 
 /** Classify a work unit's surface state into a {@link Disposition} — a pure decision table (ok/prune/repair/review). */
@@ -68,7 +67,7 @@ export function classify(input: ClassifyInput): Disposition {
 
   const issueCompleted = issueFeatureEnabled && issueStatus === "completed";
   const prCompleted = status.remote.pr === "completed";
-  const localClean = localOperatorStateClean(local);
+  const localClean = localOperatorStateClean(local, artifacts.worktree);
 
   // Prune: terminal lifecycle on every authority + no operator state to lose.
   if (issueCompleted && prCompleted && localClean) {
